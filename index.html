@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Todo & Notes AI Assistant</title>
+  
+  <!-- Web App Manifest & iOS Settings -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TodoAI">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Google Fonts (Outfit & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="theme-violet dark-mode">
+  <div class="app-container">
+    
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon-bg">
+          <i data-lucide="sparkles" class="logo-icon animate-pulse"></i>
+        </div>
+        <div>
+          <h1>Todo & Notes AI</h1>
+          <span class="current-date" id="header-date">Thứ Năm, 25 tháng 6</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle-btn" class="header-btn" title="Chuyển chế độ Sáng/Tối">
+          <i data-lucide="sun" id="theme-icon-sun"></i>
+          <i data-lucide="moon" id="theme-icon-moon" class="hidden"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Screens Container -->
+    <main class="app-screens">
+      
+      <!-- SCREEN 1: DASHBOARD -->
+      <section id="dashboard-screen" class="app-screen active">
+        <div class="welcome-banner">
+          <h2>Chào buổi sáng, <span class="user-display-name">Bạn</span>! 👋</h2>
+          <p class="motivation-text" id="motivation-text">Hôm nay là một ngày tuyệt vời để hoàn thành mục tiêu của bạn.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card urgent-stats">
+            <div class="stat-header">
+              <i data-lucide="alert-circle" class="stat-icon-urgent"></i>
+              <span>Việc khẩn cấp</span>
+            </div>
+            <div class="stat-value" id="stat-urgent-count">0</div>
+            <span class="stat-desc">Cần làm hôm nay hoặc độ ưu tiên Cao</span>
+          </div>
+          <div class="stat-card progress-stats">
+            <div class="stat-header">
+              <i data-lucide="check-circle-2" class="stat-icon-progress"></i>
+              <span>Tiến độ Todo</span>
+            </div>
+            <div class="stat-value" id="stat-todo-progress">0%</div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="dashboard-progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Hôm nay có gì?</h3>
+            <button class="text-btn view-all-tasks-btn">Xem tất cả</button>
+          </div>
+          <div id="urgent-tasks-list" class="tasks-drag-container">
+            <!-- Urgent tasks injected here -->
+            <div class="empty-state">
+              <i data-lucide="smile" class="empty-icon"></i>
+              <p>Tuyệt vời! Không có việc gì khẩn cấp hôm nay.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Ghi chú AI mới nhất</h3>
+            <button class="text-btn view-all-notes-btn">Xem tất cả</button>
+          </div>
+          <div id="recent-notes-list" class="notes-grid">
+            <!-- Recent notes injected here -->
+            <div class="empty-state">
+              <i data-lucide="file-text" class="empty-icon"></i>
+              <p>Chưa có ghi chú nào. Hãy tạo ghi chú và thử sức mạnh của AI nhé!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: TASKS -->
+      <section id="tasks-screen" class="app-screen">
+        <div class="screen-header-bar">
+          <h2>Danh sách công việc</h2>
+          <button id="open-add-task-modal" class="btn btn-primary btn-sm">
+            <i data-lucide="plus"></i>Thêm việc
+          </button>
+        </div>
+
+        <!-- Search and filters -->
+        <div class="filter-controls">
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="task-search-input" placeholder="Tìm kiếm công việc...">
+          </div>
+          
+          <div class="filter-scroll-wrapper">
+            <div class="filter-tags" id="task-filter-tags">
+              <button class="filter-tag active" data-filter="all">Tất cả</button>
+              <button class="filter-tag" data-filter="active">Chưa xong</button>
+              <button class="filter-tag" data-filter="completed">Đã xong</button>
+              <button class="filter-tag" data-filter="high">Độ ưu tiên cao</button>
+              <button class="filter-tag" data-filter="Work">Công việc</button>
+              <button class="filter-tag" data-filter="Personal">Cá nhân</button>
+              <button class="filter-tag" data-filter="Study">Học tập</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sort-bar">
+          <span class="sort-title"><i data-lucide="arrow-up-down"></i> Sắp xếp theo:</span>
+          <select id="task-sort-select">
+            <option value="custom">Tự kéo thả sắp xếp</option>
+            <option value="dueDate">Hạn chót (Gần trước)</option>
+            <option value="priority">Mức độ ưu tiên (Cao -> Thấp)</option>
+            <option value="title">Tên việc (A -> Z)</option>
+          </select>
+        </div>
+
+        <div class="drag-hint">
+          <i data-lucide="grip-vertical"></i> Nhấn giữ & kéo thả để thay đổi vị trí công việc
+        </div>
+
+        <!-- Todo List container -->
+        <div id="todo-list-container" class="tasks-drag-container">
+          <!-- Todo list injected here -->
+        </div>
+      </section>
+
+      <!-- SCREEN 3: NOTES & AI -->
+      <section id="notes-screen" class="app-screen">
+        <div class="screen-header-bar">
+          <h2>Ghi chú & AI Agent</h2>
+          <button id="open-add-note-btn" class="btn btn-primary btn-sm">
+            <i data-lucide="plus"></i>Viết Note
+          </button>
+        </div>
+
+        <div class="filter-controls">
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="note-search-input" placeholder="Tìm kiếm ghi chú...">
+          </div>
+        </div>
+
+        <div class="drag-hint">
+          <i data-lucide="grip-vertical"></i> Kéo thả ghi chú để sắp xếp thứ tự hiển thị
+        </div>
+
+        <!-- Notes grid -->
+        <div id="notes-list-container" class="notes-grid drag-container">
+          <!-- Notes list injected here -->
+        </div>
+      </section>
+
+      <!-- SCREEN 4: SETTINGS -->
+      <section id="settings-screen" class="app-screen">
+        <h2>Cài đặt hệ thống</h2>
+
+        <!-- Gemini API Key configuration -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <i data-lucide="brain-circuit" class="settings-icon"></i>
+            <h3>Cấu hình AI (Gemini API)</h3>
+          </div>
+          <p class="settings-card-desc">Cung cấp API Key của bạn để sử dụng tính năng hệ thống hóa ghi chú và tóm tắt cuộc họp bằng AI. Khóa được lưu hoàn toàn cục bộ trên máy của bạn.</p>
+          <div class="form-group">
+            <label for="gemini-key-input">Gemini API Key</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="gemini-key-input" placeholder="Nhập API Key của bạn...">
+              <button type="button" id="toggle-key-visibility" class="input-icon-btn">
+                <i data-lucide="eye" id="eye-icon-show"></i>
+                <i data-lucide="eye-off" id="eye-icon-hide" class="hidden"></i>
+              </button>
+            </div>
+            <span class="input-help">Bạn có thể lấy khóa miễn phí tại <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.</span>
+          </div>
+          <button id="save-gemini-key" class="btn btn-primary btn-block">Lưu API Key</button>
+        </div>
+
+        <!-- App theme / customization -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <i data-lucide="palette" class="settings-icon"></i>
+            <h3>Cá nhân hóa giao diện</h3>
+          </div>
+          <div class="form-group">
+            <label>Màu chủ đề (Accent Color)</label>
+            <div class="theme-colors-picker">
+              <button class="color-dot color-violet active" data-theme="theme-violet" title="Tím Sunset"></button>
+              <button class="color-dot color-blue" data-theme="theme-blue" title="Xanh Ocean"></button>
+              <button class="color-dot color-emerald" data-theme="theme-emerald" title="Xanh Mint"></button>
+              <button class="color-dot color-orange" data-theme="theme-orange" title="Cam Neon"></button>
+              <button class="color-dot color-rose" data-theme="theme-rose" title="Hồng Sweet"></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="user-name-input">Tên hiển thị của bạn</label>
+            <input type="text" id="user-name-input" placeholder="Nhập tên của bạn...">
+          </div>
+          <button id="save-profile" class="btn btn-secondary btn-block">Lưu thông tin</button>
+        </div>
+
+        <!-- Data backup and PWA status -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <i data-lucide="database" class="settings-icon"></i>
+            <h3>Quản lý dữ liệu & PWA</h3>
+          </div>
+          <div class="settings-actions-grid">
+            <button id="export-data-btn" class="btn btn-outline">
+              <i data-lucide="download"></i> Tải Backup Dữ liệu
+            </button>
+            <button id="import-data-btn-trigger" class="btn btn-outline">
+              <i data-lucide="upload"></i> Khôi phục Dữ liệu
+            </button>
+            <input type="file" id="import-data-file" class="hidden" accept=".json">
+          </div>
+          <div class="pwa-status-box" id="pwa-install-container">
+            <div class="pwa-status-text">
+              <h4>Cài đặt App lên iPhone</h4>
+              <p>Mở ứng dụng trên Safari của iPhone -> Chọn biểu tượng Chia sẻ (Share) -> Thêm vào màn hình chính (Add to Home Screen).</p>
+            </div>
+            <i data-lucide="iphone" class="pwa-status-icon"></i>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MODAL: ADD/EDIT TASK -->
+    <div id="task-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="task-modal-title">Thêm công việc mới</h3>
+          <button class="close-modal-btn" id="close-task-modal">&times;</button>
+        </div>
+        <form id="task-form">
+          <input type="hidden" id="task-edit-id">
+          <div class="form-group">
+            <label for="task-title">Tên công việc *</label>
+            <input type="text" id="task-title" required placeholder="Nhập tên việc cần làm...">
+          </div>
+          <div class="form-group">
+            <label for="task-desc">Chi tiết công việc</label>
+            <textarea id="task-desc" rows="3" placeholder="Nhập mô tả thêm..."></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="task-priority">Độ ưu tiên</label>
+              <select id="task-priority">
+                <option value="low">Thấp</option>
+                <option value="medium" selected>Trung bình</option>
+                <option value="high">Cao ⚠️</option>
+              </select>
+            </div>
+            <div class="form-group col-6">
+              <label for="task-category">Nhãn / Thư mục</label>
+              <select id="task-category">
+                <option value="Personal">Cá nhân</option>
+                <option value="Work">Công việc</option>
+                <option value="Study">Học tập</option>
+                <option value="Shopping">Mua sắm</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="task-due-date">Hạn chót (Due Date)</label>
+            <input type="datetime-local" id="task-due-date">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="task-save-btn">Lưu công việc</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT NOTE & AI ASSISTANT -->
+    <div id="note-modal" class="modal-overlay">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h3 id="note-modal-title">Viết ghi chú mới</h3>
+          <button class="close-modal-btn" id="close-note-modal">&times;</button>
+        </div>
+        <div class="note-modal-body">
+          <form id="note-form" class="note-main-form">
+            <input type="hidden" id="note-edit-id">
+            <div class="form-group">
+              <label for="note-title">Tiêu đề ghi chú *</label>
+              <input type="text" id="note-title" required placeholder="Nhập tiêu đề...">
+            </div>
+            
+            <!-- Category/Tag selection for Notes -->
+            <div class="form-group">
+              <label for="note-category">Danh mục</label>
+              <select id="note-category">
+                <option value="Personal">Cá nhân</option>
+                <option value="Work">Công việc</option>
+                <option value="Study">Học tập</option>
+                <option value="Idea">Ý tưởng</option>
+              </select>
+            </div>
+
+            <div class="form-group flex-grow">
+              <label for="note-content">Nội dung</label>
+              <textarea id="note-content" placeholder="Nhập nội dung ghi chú ở đây hoặc dùng tính năng ghi âm bên cạnh..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="note-save-btn">Lưu ghi chú</button>
+          </form>
+
+          <!-- AI & Audio Recording Panel -->
+          <div class="ai-assistant-panel">
+            <div class="panel-header">
+              <i data-lucide="mic" class="ai-icon"></i>
+              <h4>Ghi âm & Trợ lý AI</h4>
+            </div>
+            
+            <!-- Voice recorder controls -->
+            <div class="audio-recorder-box">
+              <div class="recorder-visualizer">
+                <div class="visualizer-bar bar-1"></div>
+                <div class="visualizer-bar bar-2"></div>
+                <div class="visualizer-bar bar-3"></div>
+                <div class="visualizer-bar bar-4"></div>
+                <div class="visualizer-bar bar-5"></div>
+              </div>
+              <div class="recorder-timer" id="record-timer">00:00</div>
+              <div class="recorder-controls">
+                <button type="button" id="start-record-btn" class="btn-circle btn-record" title="Bắt đầu ghi âm">
+                  <i data-lucide="mic"></i>
+                </button>
+                <button type="button" id="stop-record-btn" class="btn-circle btn-stop hidden" title="Dừng ghi âm">
+                  <i data-lucide="square"></i>
+                </button>
+              </div>
+              <p class="recorder-status" id="recorder-status">Microphone sẵn sàng</p>
+            </div>
+
+            <!-- Speech-to-text Transcript -->
+            <div class="transcript-box">
+              <h5>Văn bản thu âm tạm thời:</h5>
+              <div id="speech-transcript" class="transcript-content" placeholder="Văn bản tự động dịch từ micro sẽ hiện ở đây..." contenteditable="true"></div>
+              <button type="button" id="copy-transcript-btn" class="btn btn-xs btn-outline">Chèn vào nội dung Note</button>
+            </div>
+
+            <!-- AI Operations -->
+            <div class="ai-ops-box">
+              <h5>Thao tác thông minh bằng AI Agent:</h5>
+              <div class="ai-buttons-grid">
+                <button type="button" class="btn btn-sm btn-outline ai-action-btn" data-action="summarize">
+                  <i data-lucide="file-text"></i> Tóm tắt Note
+                </button>
+                <button type="button" class="btn btn-sm btn-outline ai-action-btn" data-action="todo">
+                  <i data-lucide="check-square"></i> Tạo Action Items (Todo)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline ai-action-btn" data-action="format">
+                  <i data-lucide="align-left"></i> Hệ thống hóa/Làm đẹp
+                </button>
+              </div>
+              <div class="ai-response-box hidden" id="ai-response-container">
+                <div class="ai-response-header">
+                  <span class="ai-spark"><i data-lucide="sparkles"></i> AI Agent phản hồi:</span>
+                  <div class="ai-actions">
+                    <button type="button" id="apply-ai-changes-btn" class="btn btn-xs btn-primary">Áp dụng thay đổi</button>
+                    <button type="button" id="close-ai-response-btn" class="btn btn-xs btn-outline">&times;</button>
+                  </div>
+                </div>
+                <div id="ai-response-text" class="ai-response-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="app-nav">
+      <button class="nav-item active" data-tab="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Trang chủ</span>
+      </button>
+      <button class="nav-item" data-tab="tasks">
+        <i data-lucide="check-square"></i>
+        <span>Công việc</span>
+      </button>
+      <button class="nav-item" data-tab="notes">
+        <i data-lucide="file-text"></i>
+        <span>Ghi chú</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <i data-lucide="settings"></i>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
